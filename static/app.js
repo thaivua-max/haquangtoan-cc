@@ -1,5 +1,8 @@
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
+const uploadSection = document.getElementById("uploadSection");
+const menuToggle = document.getElementById("menuToggle");
+const quickUploadBtn = document.getElementById("quickUploadBtn");
 const stagingArea = document.getElementById("stagingArea");
 const previewGrid = document.getElementById("previewGrid");
 const titleInput = document.getElementById("titleInput");
@@ -110,6 +113,18 @@ function renderStaging() {
 }
 
 dropZone.addEventListener("click", () => fileInput.click());
+if (menuToggle) {
+  menuToggle.addEventListener("click", () => {
+    uploadSection.classList.toggle("hidden");
+  });
+}
+if (quickUploadBtn) {
+  quickUploadBtn.addEventListener("click", () => {
+    uploadSection.classList.remove("hidden");
+    uploadSection.scrollIntoView({ behavior: "smooth" });
+    fileInput.click();
+  });
+}
 dropZone.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -258,6 +273,11 @@ function applyFilter() {
     el.loading = "lazy";
     thumb.appendChild(el);
 
+    const badge = document.createElement("span");
+    badge.className = "thumb-badge";
+    badge.innerHTML = `<span class="hd-tag">HD</span>${formatBytes(img.size_bytes)}`;
+    thumb.appendChild(badge);
+
     const body = document.createElement("div");
     body.className = "card-body";
 
@@ -265,19 +285,23 @@ function applyFilter() {
     title.className = "card-title";
     title.textContent = img.title;
     title.title = img.title;
+    title.onclick = () => openLightbox(idx);
+
+    const channel = document.createElement("div");
+    channel.className = "card-channel";
+    const check = document.createElement("span");
+    check.className = "verified-dot";
+    check.textContent = "✓";
+    const chName = document.createElement("span");
+    chName.textContent = img.tag ? `#${img.tag}` : "TianChuong";
+    channel.appendChild(check);
+    channel.appendChild(chName);
 
     const meta = document.createElement("div");
     meta.className = "card-meta";
-    const sizeSpan = document.createElement("span");
-    sizeSpan.textContent = formatBytes(img.size_bytes);
-    meta.appendChild(sizeSpan);
-
-    if (img.tag) {
-      const tagSpan = document.createElement("span");
-      tagSpan.className = "card-tag";
-      tagSpan.textContent = `#${img.tag}`;
-      meta.appendChild(tagSpan);
-    }
+    const dateSpan = document.createElement("span");
+    dateSpan.textContent = formatDate(img.created_at);
+    meta.appendChild(dateSpan);
 
     const actions = document.createElement("div");
     actions.className = "card-actions";
@@ -295,6 +319,7 @@ function applyFilter() {
     actions.appendChild(delBtn);
 
     body.appendChild(title);
+    body.appendChild(channel);
     body.appendChild(meta);
     body.appendChild(actions);
 
